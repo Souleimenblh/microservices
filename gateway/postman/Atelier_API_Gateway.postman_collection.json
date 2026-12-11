@@ -1,0 +1,333 @@
+{
+	"info": {
+		"_postman_id": "8f6a0d5c-9c47-4e63-a6a9-83bc2f6087d1",
+		"name": "Atelier API Gateway",
+		"description": "Collection de tests pour l'API Gateway Spring Cloud (Atelier n°6 AWD)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Candidat Service",
+			"item": [
+				{
+					"name": "GET All Candidates (via Gateway)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{gateway}}/candidat",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"candidat"
+							]
+						},
+						"description": "Appel de la liste des candidats routé vers /api/candidates via l'API Gateway"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Response is JSON array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(Array.isArray(jsonData)).to.be.true;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "GET Candidate by ID (via Gateway)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{gateway}}/candidat/1",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"candidat",
+								"1"
+							]
+						},
+						"description": "Appel d'un candidat par ID routé vers /api/candidates/1 via l'API Gateway"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 404 (handled)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "GET Candidate OpenAPI Docs (via Gateway)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{gateway}}/candidat/v3/api-docs",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"candidat",
+								"v3",
+								"api-docs"
+							]
+						},
+						"description": "Récupération de la documentation OpenAPI du service Candidat réécrite vers /v3/api-docs"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Contains OpenAPI specification\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('openapi');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Job Service",
+			"item": [
+				{
+					"name": "GET All Jobs (via Gateway)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{gateway}}/jobs",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"jobs"
+							]
+						},
+						"description": "Appel de la liste des offres d'emploi routé vers /api/jobs via l'API Gateway"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Response is JSON array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(Array.isArray(jsonData)).to.be.true;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "GET Job by ID (via Gateway)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{gateway}}/jobs/1",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"jobs",
+								"1"
+							]
+						},
+						"description": "Appel d'un job par ID routé vers /api/jobs/1 via l'API Gateway"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 404 (handled)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "GET Job OpenAPI Docs (via Gateway)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{gateway}}/jobs/v3/api-docs",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"jobs",
+								"v3",
+								"api-docs"
+							]
+						},
+						"description": "Récupération de la documentation OpenAPI du service Job réécrite vers /v3/api-docs"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Contains OpenAPI specification\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('openapi');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Gateway Actuator & Swagger",
+			"item": [
+				{
+					"name": "GET Gateway Health",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{gateway}}/actuator/health",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"actuator",
+								"health"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Gateway is UP\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.eql(\"UP\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "GET Swagger UI",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{gateway}}/swagger-ui.html",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"swagger-ui.html"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 302\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 302]);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "gateway",
+			"value": "http://localhost:8085",
+			"type": "string"
+		}
+	]
+}

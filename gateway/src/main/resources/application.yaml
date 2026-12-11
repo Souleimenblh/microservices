@@ -1,0 +1,243 @@
+server:
+  port: 8086
+
+spring:
+  application:
+    name: gateway
+  profiles:
+    active: dynamic
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - PATCH
+              - OPTIONS
+            allowedHeaders: "*"
+
+# Swagger / OpenAPI Aggregator (Springdoc WebFlux UI)
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: "Candidat"
+        url: /candidat/v3/api-docs
+      - name: "Job"
+        url: /jobs/v3/api-docs
+
+# Eureka Registration & Discovery
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+# Spring Boot Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: Gateway
+    version: 1.0.0
+    description: API Gateway microservice for AWD recruitment platform
+    team: AWD Architecture Team
+
+# DEBUG Logging for Gateway routing and Netty / LoadBalancer tracing
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    reactor.netty.http.client: DEBUG
+    org.springframework.cloud.loadbalancer: DEBUG
+
+---
+# Profile: dynamic (default YAML routes with Eureka lb://)
+spring:
+  config:
+    activate:
+      on-profile: dynamic
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: candidat-api-docs
+              order: 1
+              uri: lb://candidat
+              predicates:
+                - Path=/candidat/v3/api-docs
+              filters:
+                - SetPath=/v3/api-docs
+
+            - id: job-api-docs
+              order: 1
+              uri: lb://job
+              predicates:
+                - Path=/jobs/v3/api-docs
+              filters:
+                - SetPath=/v3/api-docs
+
+            # Direct Swagger pass-through routes for candidates and addresses
+            - id: candidat-swagger-direct-candidates
+              order: 2
+              uri: lb://candidat
+              predicates:
+                - Path=/api/candidates/**, /api/candidates, /api/addresses/**, /api/addresses
+
+            # Direct Swagger pass-through routes for jobs and categories
+            - id: job-swagger-direct-jobs
+              order: 2
+              uri: lb://job
+              predicates:
+                - Path=/api/jobs/**, /api/jobs, /api/categories/**, /api/categories
+
+            # Workshop /candidat prefix routes
+            - id: candidat-service-exact
+              order: 3
+              uri: lb://candidat
+              predicates:
+                - Path=/candidat
+              filters:
+                - SetPath=/api/candidates
+
+            - id: candidat-service
+              order: 4
+              uri: lb://candidat
+              predicates:
+                - Path=/candidat/**
+              filters:
+                - RewritePath=/candidat/(?<segment>.*), /api/candidates/${segment}
+
+            # Workshop /jobs prefix routes
+            - id: job-service-exact
+              order: 3
+              uri: lb://job
+              predicates:
+                - Path=/jobs
+              filters:
+                - SetPath=/api/jobs
+
+            - id: job-service
+              order: 4
+              uri: lb://job
+              predicates:
+                - Path=/jobs/**
+              filters:
+                - RewritePath=/jobs/(?<segment>.*), /api/jobs/${segment}
+
+            # Monolith fallback alias routes
+            - id: awd-monolith-candidat-api-docs
+              order: 1
+              uri: lb://awd-monolith
+              predicates:
+                - Path=/monolith/candidat/v3/api-docs
+              filters:
+                - SetPath=/v3/api-docs
+
+            - id: awd-monolith-candidat-service-exact
+              order: 3
+              uri: lb://awd-monolith
+              predicates:
+                - Path=/monolith/candidat
+              filters:
+                - SetPath=/api/candidates
+
+            - id: awd-monolith-candidat-service
+              order: 4
+              uri: lb://awd-monolith
+              predicates:
+                - Path=/monolith/candidat/**
+              filters:
+                - RewritePath=/monolith/candidat/(?<segment>.*), /api/candidates/${segment}
+
+---
+# Profile: static-yaml (Static YAML routes without Eureka)
+spring:
+  config:
+    activate:
+      on-profile: static-yaml
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: static-yaml-candidat-api-docs
+              order: 1
+              uri: http://localhost:8081
+              predicates:
+                - Path=/candidat/v3/api-docs
+              filters:
+                - SetPath=/v3/api-docs
+
+            - id: static-yaml-job-api-docs
+              order: 1
+              uri: http://localhost:8082
+              predicates:
+                - Path=/jobs/v3/api-docs
+              filters:
+                - SetPath=/v3/api-docs
+
+            - id: static-yaml-candidat-swagger-direct
+              order: 2
+              uri: http://localhost:8081
+              predicates:
+                - Path=/api/candidates/**, /api/candidates, /api/addresses/**, /api/addresses
+
+            - id: static-yaml-job-swagger-direct
+              order: 2
+              uri: http://localhost:8082
+              predicates:
+                - Path=/api/jobs/**, /api/jobs, /api/categories/**, /api/categories
+
+            - id: static-yaml-candidat-service-exact
+              order: 3
+              uri: http://localhost:8081
+              predicates:
+                - Path=/candidat
+              filters:
+                - SetPath=/api/candidates
+
+            - id: static-yaml-candidat-service
+              order: 4
+              uri: http://localhost:8081
+              predicates:
+                - Path=/candidat/**
+              filters:
+                - RewritePath=/candidat/(?<segment>.*), /api/candidates/${segment}
+
+            - id: static-yaml-job-service-exact
+              order: 3
+              uri: http://localhost:8082
+              predicates:
+                - Path=/jobs
+              filters:
+                - SetPath=/api/jobs
+
+            - id: static-yaml-job-service
+              order: 4
+              uri: http://localhost:8082
+              predicates:
+                - Path=/jobs/**
+              filters:
+                - RewritePath=/jobs/(?<segment>.*), /api/jobs/${segment}
